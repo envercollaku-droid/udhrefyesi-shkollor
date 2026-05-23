@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerkim Mesuesish</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#333;
+}
+
+.search-box{
+    margin:20px 0;
+    text-align:center;
+}
+
+input{
+    width:80%;
+    max-width:500px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin-top:15px;
+    border-radius:12px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.teacher{
+    padding:10px;
+    border-bottom:1px solid #eee;
+}
+
+.teacher:last-child{
+    border-bottom:none;
+}
+
+.subject{
+    font-size:22px;
+    color:#007bff;
+    margin-bottom:10px;
+}
+
+.location{
+    color:#666;
+    margin-top:5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏫 Kerkim i Lendeve dhe Mesuesve</h1>
+
+<div class="search-box">
+    <input type="text" id="search" placeholder="Shkruaj lenden... psh Matematikë" onkeyup="searchSubject()">
+</div>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+
+const subjects = {
+
+"Elektronike":[
+{teacher:"Mesuese Eneida",room:"A101",location:"KATI 1 koridori ne te majt dera 3 djathtas"},
+{teacher:"Prof. Jurgen",room:"A103",location:"KATI 1 koridori ne te majt dera 2 djathtas"},
+{teacher:"Mesuese Anita",room:"A107",location:"KATI 1 koridori ne te majt dera 1 djathtas"},
+{teacher:"Mesuese Danjela",room:"A113",location:"KATI 1 koridori ne te djatht dera 2 majtas"},
+{teacher:"Mesuese Enkelejda",room:"A122",location:"KATI 1 koridori ne te djatht dera 2 djathtas"},
+{teacher:"Prof. Edi",room:"A126",location:"KATI 1 koridori ne te djatht dera 1 djathtas"},
+{teacher:"Mesuese Alketa",room:"A128",location:"KATI 1 koridori ne te majt dera 1 majtas"}
+],
+
+"Biznes":[
+{teacher:"Mesuese Mirela",room:"A201",location:"KATI 2 koridori ne te majt dera 1 majtas"},
+{teacher:"Mesuese Martineta",room:"A205",location:"KATI 2 koridori ne te majt dera 3 djathtas"}
+],
+
+"Letersi":[
+{teacher:"Zysh Irisi",room:"A230",location:"KATI 2 koridori ne te majt dera 1 djathtas"},
+{teacher:"Zysh Brikenna",room:"A232",location:"KATI 2 koridori ne te majt dera 2 djathtas"},
+{teacher:"Zysh Suela",room:"B211",location:"KATI 2 dera 3 ne te djathtas"},
+{teacher:"Zysh Luesta",room:"B213",location:"KATI 2 dera 2 ne te djathtas"},
+{teacher:"Zysh Aliqi",room:"B215",location:"KATI 2 dera 1 ne te djathtas"},
+{teacher:"Zysh Alma",room:"B220",location:"KATI 2 dera 2 ne te majt"}
+],
+
+"Matematike":[
+{teacher:"Mesuese Irma",room:"A301",location:"KATI 3 koridori ne te majt dera 1 majtas"},
+{teacher:"Mesuese Jonada",room:"A303",location:"KATI 3 koridori ne te majt dera 2 majtas"},
+{teacher:"Profesor Sandri",room:"A305",location:"KATI 3 koridori ne te majt dera 3 djathtas"},
+{teacher:"Mesuese Adriana",room:"A307",location:"KATI 3 koridori ne te majt dera 2 djathtas"},
+{teacher:"Mesuese Rozana",room:"A308",location:"KATI 3 koridori ne te majt dera 1 djathtas"},
+{teacher:"Profesor Diamanti",room:"A310",location:"KATI 3 koridori ne te djatht dera 1 majtas"},
+{teacher:"Zysh Neli",room:"A322",location:"KATI 3 koridori ne te djatht dera 1 djathtas"}
+],
+
+"Informatike":[
+{teacher:"Mesuese Fjoralba",room:"A311",location:"KATI 3 koridori ne te djatht dera 2 majtas"},
+{teacher:"Profesor Salvatori",room:"A318",location:"KATI 3 koridori ne te djatht dera 2 djathtas"},
+{teacher:"Zysh Fjoralba",room:"C201",location:"KATI 2 koridori ne te majt dera 2 djathtas"},
+{teacher:"Zysh Gjorgjia/Argentina",room:"C305",location:"KATI 3 koridori ne te majt dera 1 djathtas"},
+{teacher:"Profesor Saimiri",room:"C309",location:"KATI 3 koridori djathtas dera 2 ne te djatht"}
+],
+
+"Qytetari":[
+{teacher:"Zysh Ana",room:"B207",location:"KATI 2 dera 5 ne te djathtas"},
+{teacher:"Zysh Zamira",room:"B209",location:"KATI 2 dera 4 ne te djathtas"}
+],
+
+"Histori":[
+{teacher:"Zysh Bruna",room:"B218",location:"KATI 2 dera 1 ne te majt"},
+{teacher:"Zysh Anisa",room:"B228",location:"KATI 2 dera 5 ne te majt"}
+],
+
+"Gjeografi":[
+{teacher:"Zysh Lira",room:"B222",location:"KATI 2 dera 3 ne te majt"}
+],
+
+"Anglisht dhe Gjuhe te Huaja":[
+{teacher:"Zysh Inesi",room:"B226",location:"KATI 2 dera 4 ne te majt"},
+{teacher:"Zysh Luci",room:"C111",location:"KATI 1 koridori majtas dera 2 ne te djatht"},
+{teacher:"Zysh Ritvana/Sara",room:"C112",location:"KATI 1 koridori majtas dera 2 ne te majtas"},
+{teacher:"Profesor Agimi",room:"C113",location:"KATI 1 koridori djathtas dera 2 ne te djatht"},
+{teacher:"Profesor Fatmiri",room:"C210",location:"KATI 2 koridori ne te majt dera 1 djathtas"},
+{teacher:"Profesor Arbeni",room:"C301",location:"KATI 3 koridori ne te majt dera 2 djathtas"}
+],
+
+"Kimi":[
+{teacher:"Zysh Albana",room:"B303",location:"KATI 3 dera 4 ne te majt"}
+],
+
+"Fizike":[
+{teacher:"Zysh Dorina",room:"B312",location:"KATI 3 dera 1 ne te djatht"},
+{teacher:"Zysh Aida",room:"B316",location:"KATI 3 dera 2 ne te djatht"},
+{teacher:"Zysh Edlira",room:"B318",location:"KATI 3 dera 3 ne te djatht"}
+],
+
+"Biologji":[
+{teacher:"Zysh Mirela",room:"B320",location:"KATI 3 dera 4 ne te djatht"}
+],
+
+"Shkenca":[
+{teacher:"Zysh Jolda",room:"B307",location:"KATI 3 dera 2 ne te majt"},
+{teacher:"Zysh Evelina",room:"B311",location:"KATI 3 dera 1 ne te majt"}
+],
+
+"Mekanike dhe Transport":[
+{teacher:"Profesor Petraqi",room:"B111",location:"KATI 1 dera 5"},
+{teacher:"Zysh Egla",room:"C310",location:"KATI 3 koridori djathtas dera 1 ne te djatht"},
+{teacher:"Profesor Stavri",room:"C314",location:"KATI 3 koridori ne te majt dera 3 djathtas"}
+]
+
+};
+
+function searchSubject(){
+
+    const input = document.getElementById("search").value.toLowerCase();
+    const results = document.getElementById("results");
+
+    results.innerHTML = "";
+
+    for(let subject in subjects){
+
+        if(subject.toLowerCase().includes(input)){
+
+            let card = document.createElement("div");
+            card.className = "card";
+
+            let html = `<div class="subject">📘 ${subject}</div>`;
+
+            subjects[subject].forEach(t => {
+                html += `
+                    <div class="teacher">
+                        <b>👨‍🏫 ${t.teacher}</b><br>
+                        📍 Kabineti: ${t.room}
+                        <div class="location">${t.location}</div>
+                    </div>
+                `;
+            });
+
+            card.innerHTML = html;
+            results.appendChild(card);
+        }
+    }
+
+    if(results.innerHTML === ""){
+        results.innerHTML = `
+            <div class="card">
+                ❌ Nuk u gjet asnjë lëndë.
+            </div>
+        `;
+    }
+}
+
+searchSubject();
+
+</script>
+
+</body>
+</html>
